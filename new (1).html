@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aerivue — Digital Services</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Nunito:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg0: #07071a;
+  --bg1: #0d0d24;
+  --glass: rgba(255,255,255,0.04);
+  --glass2: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.09);
+  --border2: rgba(255,255,255,0.14);
+  --p1: #c084fc;
+  --p2: #f472b6;
+  --p3: #67e8f9;
+  --p4: #a5f3fc;
+  --gold: #fde68a;
+  --text: #f0e6ff;
+  --muted: #6b5f8a;
+  --success: #86efac;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Nunito',sans-serif;
+  background:var(--bg0);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ─── BG MESH ─── */
+.mesh{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 55% at 15% 10%, rgba(192,132,252,0.13) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 45% at 85% 85%, rgba(244,114,182,0.10) 0%, transparent 60%),
+    radial-gradient(ellipse 45% 40% at 55% 50%, rgba(103,232,249,0.06) 0%, transparent 55%),
+    radial-gradient(ellipse 30% 30% at 80% 15%, rgba(165,243,252,0.07) 0%, transparent 50%);
+}
+
+/* Stars */
+.stars{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle ease-in-out infinite;}
+@keyframes twinkle{0%,100%{opacity:.9;transform:scale(1)}50%{opacity:.2;transform:scale(.5)}}
+
+/* Petals */
+.petal-wrap{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.petal{position:absolute;border-radius:60% 40% 60% 40%;opacity:0;animation:floatDown linear infinite;}
+@keyframes floatDown{
+  0%{transform:translateY(-30px) rotate(0deg) translateX(0);opacity:0;}
+  8%{opacity:.55;}
+  90%{opacity:.2;}
+  100%{transform:translateY(110vh) rotate(600deg) translateX(60px);opacity:0;}
+}
+
+/* Grid lines */
+.gridlines{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.012) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.012) 1px,transparent 1px);
+  background-size:64px 64px;}
+
+/* ─── NAV BAR ─── */
+.navbar{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%);
+  z-index:500;
+  display:flex;align-items:center;gap:14px;
+  padding:10px 20px 10px 14px;
+  background:rgba(13,13,36,0.75);
+  backdrop-filter:blur(32px) saturate(180%);
+  border:1px solid rgba(192,132,252,0.22);
+  border-radius:100px;
+  box-shadow:0 0 0 1px rgba(192,132,252,0.05), 0 24px 60px rgba(0,0,0,0.55);
+  animation:navDrop .9s cubic-bezier(.34,1.56,.64,1) both;
+  white-space:nowrap;
+  text-decoration:none;color:var(--text);
+}
+@keyframes navDrop{from{opacity:0;transform:translateX(-50%) translateY(-30px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.nav-av{
+  width:32px;height:32px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,#229ED9,#0e76a8);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 14px rgba(34,158,217,0.45);
+}
+.nav-av svg{width:16px;height:16px;fill:#fff;}
+.nav-info{display:flex;flex-direction:column;gap:1px;}
+.nav-label{font-family:'Space Mono',monospace;font-size:.5rem;color:var(--muted);letter-spacing:2.5px;text-transform:uppercase;}
+.nav-handle{font-size:.75rem;font-weight:700;color:var(--p3);letter-spacing:.5px;}
+.nav-dot{width:7px;height:7px;background:var(--success);border-radius:50%;box-shadow:0 0 8px var(--success);animation:pulse 2s ease infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.5)}}
+.nav-btn{
+  padding:6px 16px;border-radius:100px;
+  background:linear-gradient(135deg,var(--p1),var(--p2));
+  color:#fff;font-family:'Nunito',sans-serif;font-weight:700;
+  font-size:.6rem;letter-spacing:1.5px;text-transform:uppercase;
+  position:relative;overflow:hidden;
+  box-shadow:0 4px 16px rgba(192,132,252,0.35);
+}
+.nav-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:translateX(-100%);animation:shimmer 2.2s ease infinite;}
+@keyframes shimmer{to{transform:translateX(100%)}}
+
+/* ─── HERO ─── */
+.hero{
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;align-items:center;
+  text-align:center;
+  padding:120px 20px 56px;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:5px 18px;
+  border-radius:100px;
+  background:rgba(192,132,252,0.08);
+  border:1px solid rgba(192,132,252,0.22);
+  font-family:'Space Mono',monospace;
+  font-size:.56rem;color:var(--p1);letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:22px;
+  animation:riseUp .7s ease both .1s;
+}
+.hero-badge-dot{width:6px;height:6px;border-radius:50%;background:var(--p1);box-shadow:0 0 8px var(--p1);animation:pulse 1.8s ease infinite;}
+.hero-title{
+  font-family:'Cinzel Decorative',serif;
+  font-size:clamp(2.4rem,8vw,4.2rem);
+  font-weight:700;
+  line-height:1.1;
+  letter-spacing:.08em;
+  background:linear-gradient(135deg, #ffffff 0%, var(--p1) 35%, var(--p2) 65%, var(--p3) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:16px;
+  animation:riseUp .7s ease both .2s;
+}
+.hero-sub{
+  font-size:.9rem;font-weight:300;color:var(--muted);
+  max-width:340px;line-height:1.7;letter-spacing:.3px;
+  margin-bottom:28px;
+  animation:riseUp .7s ease both .3s;
+}
+.hero-sub span{color:var(--p1);}
+.hero-stats{
+  display:flex;gap:28px;flex-wrap:wrap;justify-content:center;
+  animation:riseUp .7s ease both .4s;
+}
+.stat{text-align:center;}
+.stat-num{font-family:'Space Mono',monospace;font-size:1.3rem;font-weight:700;
+  background:linear-gradient(135deg,var(--p1),var(--p2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.stat-label{font-size:.6rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+
+@keyframes riseUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+/* ─── DIVIDER ─── */
+.divider{
+  position:relative;z-index:2;
+  display:flex;align-items:center;gap:14px;
+  max-width:900px;margin:0 auto 24px;padding:0 20px;
+  animation:riseUp .7s ease both .35s;
+}
+.div-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--border2),transparent);}
+.div-text{font-family:'Space Mono',monospace;font-size:.52rem;color:var(--muted);letter-spacing:3px;text-transform:uppercase;white-space:nowrap;}
+
+/* ─── GRID ─── */
+.grid{
+  position:relative;z-index:2;
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:16px;
+  max-width:1020px;margin:0 auto;padding:0 20px 24px;
+}
+
+/* ─── CARD ─── */
+.card{
+  position:relative;
+  background:var(--glass);
+  backdrop-filter:blur(24px) saturate(160%);
+  border:1px solid var(--border);
+  border-radius:22px;
+  padding:26px 22px 22px;
+  overflow:hidden;
+  cursor:pointer;
+  transition:transform .3s cubic-bezier(.34,1.3,.64,1), border-color .3s, box-shadow .3s;
+  animation:riseUp .6s ease both;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--ca,var(--p1)),transparent);
+  opacity:.9;
+}
+.card::after{
+  content:'';position:absolute;top:-80px;right:-60px;
+  width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle, var(--cg, rgba(192,132,252,0.12)) 0%, transparent 70%);
+  pointer-events:none;transition:opacity .4s;opacity:.5;
+}
+.card:hover{transform:translateY(-5px) scale(1.01);border-color:var(--ca);box-shadow:0 0 0 1px rgba(192,132,252,0.1), 0 20px 50px rgba(0,0,0,.4), 0 0 40px var(--cg);}
+.card:hover::after{opacity:1;}
+
+.card:nth-child(1){animation-delay:.15s}
+.card:nth-child(2){animation-delay:.22s}
+.card:nth-child(3){animation-delay:.29s}
+.card:nth-child(4){animation-delay:.36s}
+.card:nth-child(5){animation-delay:.43s}
+.card:nth-child(6){animation-delay:.50s}
+
+/* Card accent variants */
+.cv{--ca:var(--p1);--cg:rgba(192,132,252,0.12);}
+.cp{--ca:var(--p2);--cg:rgba(244,114,182,0.11);}
+.cc{--ca:var(--p3);--cg:rgba(103,232,249,0.10);}
+.cg2{--ca:var(--gold);--cg:rgba(253,230,138,0.10);}
+
+/* Card top */
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;}
+.card-icon{
+  width:46px;height:46px;border-radius:14px;
+  border:1px solid var(--border2);
+  background:var(--glass2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;
+  backdrop-filter:blur(10px);
+  flex-shrink:0;
+}
+.card-badge{
+  font-family:'Space Mono',monospace;font-size:.48rem;
+  padding:4px 10px;border-radius:100px;
+  border:1px solid;letter-spacing:1.5px;text-transform:uppercase;
+  align-self:flex-start;
+  background:var(--glass);backdrop-filter:blur(8px);
+}
+.bv{color:var(--p1);border-color:rgba(192,132,252,0.3);}
+.bp{color:var(--p2);border-color:rgba(244,114,182,0.3);}
+.bc{color:var(--p3);border-color:rgba(103,232,249,0.3);}
+.bg{color:var(--gold);border-color:rgba(253,230,138,0.3);}
+
+.card-title{font-size:1rem;font-weight:700;margin-bottom:5px;line-height:1.3;}
+.card-desc{font-size:.75rem;color:var(--muted);line-height:1.65;font-weight:300;}
+
+.card-price{
+  display:flex;align-items:baseline;gap:4px;
+  margin:14px 0 10px;
+}
+.price-amt{
+  font-family:'Space Mono',monospace;font-size:1.6rem;font-weight:700;
+  background:linear-gradient(135deg,var(--ca,var(--p1)),var(--p2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.price-label{font-size:.65rem;color:var(--muted);letter-spacing:1px;}
+
+.card-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+.tag{
+  font-size:.58rem;padding:3px 10px;border-radius:20px;
+  border:1px solid var(--border);color:var(--muted);letter-spacing:.5px;
+  background:var(--glass);
+}
+.tag.lit{border-color:rgba(192,132,252,0.22);color:var(--p1);background:rgba(192,132,252,0.06);}
+
+/* CTA Button */
+.cta{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:13px;
+  border-radius:14px;
+  border:none;cursor:pointer;
+  font-family:'Nunito',sans-serif;font-weight:700;font-size:.78rem;
+  letter-spacing:1px;
+  position:relative;overflow:hidden;
+  transition:opacity .2s,transform .15s,box-shadow .2s;
+  text-decoration:none;
+}
+.cta-v{background:linear-gradient(135deg,#9333ea,var(--p1),#c4b5fd);color:#fff;box-shadow:0 6px 22px rgba(192,132,252,0.3);}
+.cta-p{background:linear-gradient(135deg,#be185d,var(--p2),#fda4af);color:#fff;box-shadow:0 6px 22px rgba(244,114,182,0.28);}
+.cta-c{background:linear-gradient(135deg,#0891b2,var(--p3),#a5f3fc);color:#07071a;box-shadow:0 6px 22px rgba(103,232,249,0.25);}
+.cta-g{background:linear-gradient(135deg,#d97706,var(--gold),#fef3c7);color:#07071a;box-shadow:0 6px 22px rgba(253,230,138,0.28);}
+.cta:hover{opacity:.92;transform:translateY(-1px);}
+.cta:active{transform:translateY(1px);}
+.cta::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);transform:translateX(-100%);transition:none;}
+.cta:hover::before{left:100%;transition:left .55s ease;}
+
+/* ─── FEATURED CARD (full width) ─── */
+.card-wide{
+  grid-column:1/-1;
+  display:flex;flex-wrap:wrap;
+  gap:20px;align-items:center;
+  justify-content:space-between;
+}
+.card-wide .wide-left{flex:1;min-width:220px;}
+.card-wide .wide-right{display:flex;gap:10px;flex-shrink:0;flex-wrap:wrap;}
+
+/* ─── CONTACT SECTION ─── */
+.contact{
+  position:relative;z-index:2;
+  max-width:560px;margin:0 auto;padding:8px 20px 80px;
+  animation:riseUp .7s ease both .5s;
+}
+.contact-card{
+  background:var(--glass);
+  backdrop-filter:blur(28px) saturate(180%);
+  border:1px solid rgba(192,132,252,0.18);
+  border-radius:28px;
+  padding:32px 26px;
+  text-align:center;
+  position:relative;overflow:hidden;
+  box-shadow:0 0 60px rgba(192,132,252,0.07);
+}
+.contact-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--p1),var(--p2),transparent);
+}
+.contact-orb{
+  position:absolute;top:-80px;left:50%;transform:translateX(-50%);
+  width:260px;height:160px;
+  background:radial-gradient(ellipse,rgba(192,132,252,0.12),transparent 70%);
+  pointer-events:none;
+}
+.contact-emoji{font-size:38px;margin-bottom:12px;}
+.contact-title{
+  font-family:'Cinzel Decorative',serif;
+  font-size:1.3rem;font-weight:700;
+  background:linear-gradient(135deg,var(--p1),var(--p2),var(--p3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:10px;
+}
+.contact-sub{font-size:.8rem;color:var(--muted);line-height:1.7;margin-bottom:22px;}
+.tg-cta{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:15px 30px;border-radius:16px;
+  background:linear-gradient(135deg,var(--p1),var(--p2));
+  color:#fff;font-weight:700;font-size:.85rem;
+  text-decoration:none;
+  box-shadow:0 8px 28px rgba(192,132,252,0.35);
+  transition:transform .2s,box-shadow .2s,opacity .2s;
+  position:relative;overflow:hidden;
+}
+.tg-cta::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);transform:translateX(-100%);transition:none;}
+.tg-cta:hover::before{left:100%;transition:left .5s ease;}
+.tg-cta:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(192,132,252,0.45);opacity:.95;}
+.tg-cta svg{width:18px;height:18px;fill:#fff;flex-shrink:0;}
+
+.contact-alts{display:flex;justify-content:center;gap:14px;margin-top:16px;flex-wrap:wrap;}
+.alt-chip{
+  display:flex;align-items:center;gap:6px;
+  padding:8px 16px;border-radius:100px;
+  background:var(--glass2);border:1px solid var(--border);
+  font-size:.7rem;color:var(--muted);
+  backdrop-filter:blur(10px);
+}
+.alt-chip span{font-size:.9rem;}
+
+/* OTP Card Styles */
+.cotp{--ca:#86efac;--cg:rgba(134,239,172,0.12);}
+.botp{color:#86efac;border-color:rgba(134,239,172,0.4);}
+.tag.green{border-color:rgba(134,239,172,0.3);color:#86efac;background:rgba(134,239,172,0.06);}
+.cta-otp{background:linear-gradient(135deg,#16a34a,#86efac,#4ade80);color:#07071a;box-shadow:0 6px 22px rgba(134,239,172,0.3);}
+
+/* OTP Modal Country Grid - SCROLLABLE */
+.otp-container{
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 12px 0 6px;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #86efac rgba(255,255,255,0.1);
+}
+.otp-container::-webkit-scrollbar{width: 4px;}
+.otp-container::-webkit-scrollbar-track{background: rgba(255,255,255,0.05);border-radius: 10px;}
+.otp-container::-webkit-scrollbar-thumb{background: #86efac;border-radius: 10px;}
+.country-grid{
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  text-align: left;
+}
+.country-item{
+  font-family: 'Space Mono', monospace;
+  font-size: .7rem;
+  padding: 8px 10px;
+  background: var(--glass2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+}
+.country-code{color:#86efac;font-weight:700;margin-right:8px;}
+.otp-divider{
+  border-top: 1px solid rgba(255,255,255,0.08);
+  margin: 12px 0;
+  padding-top: 10px;
+}
+.telegram-offer{
+  background: linear-gradient(135deg, rgba(134,239,172,0.08), rgba(134,239,172,0.02));
+  border-radius: 14px;
+  padding: 10px;
+  margin: 8px 0;
+}
+
+/* ─── FOOTER ─── */
+footer{
+  position:relative;z-index:2;
+  text-align:center;padding:24px 20px 32px;
+}
+.footer-brand{
+  font-family:'Cinzel Decorative',serif;font-size:.9rem;font-weight:700;
+  background:linear-gradient(90deg,var(--p1),var(--p2),var(--p3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  letter-spacing:.2em;margin-bottom:6px;
+}
+.footer-copy{font-family:'Space Mono',monospace;font-size:.5rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;}
+
+/* ─── MODAL ─── */
+.modal-bg{
+  display:none;position:fixed;inset:0;z-index:800;
+  background:rgba(7,7,26,0.75);
+  backdrop-filter:blur(12px);
+  align-items:center;justify-content:center;padding:20px;
+}
+.modal-bg.show{display:flex;}
+.modal{
+  background:rgba(13,13,36,0.92);
+  backdrop-filter:blur(32px);
+  border:1px solid rgba(192,132,252,0.22);
+  border-radius:28px;padding:30px 24px;
+  max-width:360px;width:100%;text-align:center;
+  position:relative;overflow:hidden;
+  animation:popUp .35s cubic-bezier(.34,1.56,.64,1) both;
+}
+.modal::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--p1),var(--p2),transparent);}
+@keyframes popUp{from{transform:scale(.85) translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.modal-emoji{font-size:44px;margin-bottom:14px;}
+.modal-title{font-family:'Cinzel Decorative',serif;font-size:1.05rem;
+  background:linear-gradient(135deg,var(--p1),var(--p2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:6px;}
+.modal-price{font-family:'Space Mono',monospace;font-size:1.5rem;font-weight:700;
+  background:linear-gradient(135deg,var(--p1),var(--p3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:10px;}
+.modal-desc{font-size:.78rem;color:var(--muted);line-height:1.7;margin-bottom:22px;}
+.modal-actions{display:flex;flex-direction:column;gap:10px;}
+.modal-tg{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px;border-radius:14px;
+  background:linear-gradient(135deg,var(--p1),var(--p2));
+  color:#fff;font-weight:700;font-size:.85rem;text-decoration:none;
+  box-shadow:0 6px 22px rgba(192,132,252,0.32);
+}
+.modal-tg svg{width:16px;height:16px;fill:#fff;}
+.modal-close{
+  padding:12px;border-radius:12px;
+  background:var(--glass);border:1px solid var(--border);
+  color:var(--muted);font-family:'Nunito',sans-serif;font-size:.78rem;
+  cursor:pointer;transition:border-color .2s;
+}
+.modal-close:hover{border-color:var(--border2);}
+
+@media(max-width:580px){
+  .hero-title{font-size:2rem;}
+  .grid{grid-template-columns:1fr;}
+  .nav-btn{display:none;}
+  .card-wide .wide-right .cta{padding:12px 18px;}
+}
+</style>
+</head>
+<body>
+
+<!-- Ambient layers -->
+<div class="mesh"></div>
+<div class="gridlines"></div>
+<div class="stars" id="stars"></div>
+<div class="petal-wrap" id="petals"></div>
+
+<!-- Nav -->
+<a class="navbar" href="https://t.me/aerivue" target="_blank" rel="noopener">
+  <div class="nav-av">
+    <svg viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.25-2.01 9.47c-.148.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.873.75z"/></svg>
+  </div>
+  <div class="nav-info">
+    <span class="nav-label">Contact Us</span>
+    <span class="nav-handle">@Aerivue</span>
+  </div>
+  <div class="nav-dot"></div>
+  <div class="nav-btn">Order Now</div>
+</a>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="hero-badge-dot"></span>
+    Available for Projects
+  </div>
+  <h1 class="hero-title">AERIVUE</h1>
+  <p class="hero-sub">Premium digital services — <span>fast delivery</span>, clean code, and results that speak for themselves.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Projects Done</div></div>
+    <div class="stat"><div class="stat-num">24h</div><div class="stat-label">Fast Delivery</div></div>
+    <div class="stat"><div class="stat-num">₹200</div><div class="stat-label">Starting Price</div></div>
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Satisfaction</div></div>
+  </div>
+</section>
+
+<!-- Services -->
+<div class="divider">
+  <div class="div-line"></div>
+  <span class="div-text">✦ Our Services</span>
+  <div class="div-line"></div>
+</div>
+
+<div class="grid">
+
+  <!-- Website Dev -->
+  <div class="card cv" onclick="openModal('Website Development','🌐','₹200','Custom websites — landing pages, portfolios, business sites, e-commerce. Clean HTML/CSS/JS or React. Mobile responsive & fast.')">
+    <div class="card-head">
+      <div class="card-icon">🌐</div>
+      <span class="card-badge bv">Popular</span>
+    </div>
+    <div class="card-title">Website Development</div>
+    <div class="card-desc">Landing pages, portfolios, business sites, e-commerce — clean responsive code built to impress clients.</div>
+    <div class="card-price">
+      <span class="price-amt">₹200</span>
+      <span class="price-label">/ starting</span>
+    </div>
+    <div class="card-tags">
+      <span class="tag lit">HTML/CSS/JS</span>
+      <span class="tag lit">React</span>
+      <span class="tag">Mobile Ready</span>
+      <span class="tag">SEO Friendly</span>
+    </div>
+    <button class="cta cta-v">✦ Order Now</button>
+  </div>
+
+  <!-- Bot Dev -->
+  <div class="card cp" onclick="openModal('Bot Development','🤖','₹200','Telegram bots, Discord bots, automation bots — any platform. Admin tools, auto-reply, schedulers, scrapers & more.')">
+    <div class="card-head">
+      <div class="card-icon">🤖</div>
+      <span class="card-badge bp">Fast</span>
+    </div>
+    <div class="card-title">Bot Development</div>
+    <div class="card-desc">Telegram, Discord & automation bots. Command handlers, admin panels, schedulers — any platform.</div>
+    <div class="card-price">
+      <span class="price-amt">₹200</span>
+      <span class="price-label">/ starting</span>
+    </div>
+    <div class="card-tags">
+      <span class="tag lit">Telegram</span>
+      <span class="tag lit">Discord</span>
+      <span class="tag">Python</span>
+      <span class="tag">Node.js</span>
+    </div>
+    <button class="cta cta-p">✦ Order Now</button>
+  </div>
+
+  <!-- App Dev -->
+  <div class="card cc" onclick="openModal('Android App (APK)','📱','₹500','Custom Android applications delivered as ready-to-install APK files. Tools, utilities, business apps — built to your exact specs.')">
+    <div class="card-head">
+      <div class="card-icon">📱</div>
+      <span class="card-badge bc">New</span>
+    </div>
+    <div class="card-title">Android App (APK)</div>
+    <div class="card-desc">Custom Android apps as APK files. Tools, utility apps, business apps — delivered with source code.</div>
+    <div class="card-price">
+      <span class="price-amt">₹500</span>
+      <span class="price-label">/ starting</span>
+    </div>
+    <div class="card-tags">
+      <span class="tag lit">Android</span>
+      <span class="tag lit">APK File</span>
+      <span class="tag">Custom UI</span>
+      <span class="tag">Source Code</span>
+    </div>
+    <button class="cta cta-c">✦ Order Now</button>
+  </div>
+
+  <!-- UI/UX Design -->
+  <div class="card cv" onclick="openModal('UI/UX Design','🎨','₹150','Beautiful interface designs — app UI, website mockups, banners, thumbnails, Figma files. Anime aesthetic or any style you want.')">
+    <div class="card-head">
+      <div class="card-icon">🎨</div>
+      <span class="card-badge bv">Design</span>
+    </div>
+    <div class="card-title">UI/UX Design</div>
+    <div class="card-desc">App UI, website mockups, banners, thumbnails, Figma files — any aesthetic, any style.</div>
+    <div class="card-price">
+      <span class="price-amt">₹150</span>
+      <span class="price-label">/ starting</span>
+    </div>
+    <div class="card-tags">
+      <span class="tag lit">Figma</span>
+      <span class="tag">Banners</span>
+      <span class="tag">Thumbnails</span>
+      <span class="tag">Any Style</span>
+    </div>
+    <button class="cta cta-v">✦ Order Now</button>
+  </div>
+
+  <!-- Scripts & Tools -->
+  <div class="card cp" onclick="openModal('Scripts & Tools','⚙️','₹100','Python scripts, automation tools, scrapers, file managers, API integrations — anything you need built fast.')">
+    <div class="card-head">
+      <div class="card-icon">⚙️</div>
+      <span class="card-badge bp">Utility</span>
+    </div>
+    <div class="card-title">Scripts & Tools</div>
+    <div class="card-desc">Python scripts, automation tools, scrapers, API integrations — anything you need built fast and clean.</div>
+    <div class="card-price">
+      <span class="price-amt">₹100</span>
+      <span class="price-label">/ starting</span>
+    </div>
+    <div class="card-tags">
+      <span class="tag lit">Python</span>
+      <span class="tag">Automation</span>
+      <span class="tag">Scrapers</span>
+      <span class="tag">APIs</span>
+    </div>
+    <button class="cta cta-p">✦ Order Now</button>
+  </div>
+
+  <!-- Permanent OTP Numbers -->
+<div class="card cotp" onclick="openOTPModal()">
+  <div class="card-head">
+    <div class="card-icon">🔐</div>
+    <span class="card-badge botp">Fresh Stock</span>
+  </div>
+  <div class="card-title">Permanent OTP Numbers</div>
+  <div class="card-desc">Fresh numbers • Instant OTP delivery • Permanent access • Multiple regions available.</div>
+  <div class="card-price">
+    <span class="price-amt">₹200</span>
+    <span class="price-label">/ starting</span>
+  </div>
+  <div class="card-tags">
+    <span class="tag green">India +91</span>
+    <span class="tag green">USA +1</span>
+    <span class="tag">Global Coverage</span>
+    <span class="tag green">Telegram Acc ₹40</span>
+  </div>
+  <button class="cta cta-otp">📞 View All Numbers</button>
+</div>
+
+  <!-- Custom Project wide -->
+  <div class="card cg2 card-wide" onclick="openModal('Custom Project','⚡','Custom Price','Got a unique idea? Discuss anything — full-stack apps, dashboards, tools, special features. No project too big or small. DM to get a quote.')">
+    <div class="wide-left">
+      <div class="card-head" style="margin-bottom:10px">
+        <div class="card-icon">⚡</div>
+        <span class="card-badge bg">Premium</span>
+      </div>
+      <div class="card-title">Custom Project</div>
+      <div class="card-desc">Got a unique idea? Full-stack apps, dashboards, special tools — anything. DM to discuss & get a quote.</div>
+      <div class="card-tags" style="margin-top:12px">
+        <span class="tag">Full Stack</span>
+        <span class="tag">Dashboard</span>
+        <span class="tag">Any Idea</span>
+        <span class="tag lit" style="--p1:var(--gold);border-color:rgba(253,230,138,0.3);color:var(--gold);">Negotiable</span>
+      </div>
+    </div>
+    <div class="wide-right">
+      <button class="cta cta-g" style="padding:14px 28px;white-space:nowrap">⚡ Discuss Now</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Contact -->
+<div class="divider" style="margin-top:8px">
+  <div class="div-line"></div>
+  <span class="div-text">✦ Get In Touch</span>
+  <div class="div-line"></div>
+</div>
+
+<section class="contact">
+  <div class="contact-card">
+    <div class="contact-orb"></div>
+    <div class="contact-emoji">✨</div>
+    <div class="contact-title">Let's Build Together</div>
+    <p class="contact-sub">Sabhi services ke liye Telegram par DM karein.<br>Fast response — usually within minutes.</p>
+    <a href="https://t.me/aerivue" target="_blank" class="tg-cta">
+      <svg viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.25-2.01 9.47c-.148.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.873.75z"/></svg>
+      Message @aerivue
+    </a>
+    <div class="contact-alts">
+      <div class="alt-chip"><span>⚡</span> Instant Reply</div>
+      <div class="alt-chip"><span>🔒</span> Secure Payment</div>
+      <div class="alt-chip"><span>🎯</span> 100% Custom</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-brand">AERIVUE</div>
+  <div class="footer-copy">Digital Services — Made with ♥ by Aerivue</div>
+</footer>
+
+<!-- Modal -->
+<div class="modal-bg" id="modal" onclick="closeModalBg(event)">
+  <div class="modal">
+    <div class="modal-emoji" id="m-ico">🌐</div>
+    <div class="modal-title" id="m-title">Title</div>
+    <div class="modal-price" id="m-price">₹200</div>
+    <div class="modal-desc" id="m-desc">Description</div>
+    <div class="modal-actions">
+      <a href="https://t.me/aerivue" target="_blank" class="modal-tg">
+        <svg viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.25-2.01 9.47c-.148.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.873.75z"/></svg>
+        Order on Telegram
+      </a>
+      <button class="modal-close" onclick="closeModal()">Maybe Later</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Stars
+const sEl = document.getElementById('stars');
+for(let i=0;i<90;i++){
+  const s=document.createElement('div');
+  s.className='star';
+  const sz = .6 + Math.random()*1.8;
+  s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;
+    animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*5}s;opacity:${.2+Math.random()*.7}`;
+  sEl.appendChild(s);
+}
+
+// OTP Modal Function
+function openOTPModal() {
+  const otpHTML = `
+    <div class="otp-container">
+      <div style="font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:2px;color:#86efac;margin-bottom:12px;">🌍 AVAILABLE REGIONS</div>
+      <div class="country-grid">
+        <div class="country-item"><span class="country-code">+91</span> India</div>
+        <div class="country-item"><span class="country-code">+299</span> Greenland</div>
+        <div class="country-item"><span class="country-code">+263</span> Zimbabwe</div>
+        <div class="country-item"><span class="country-code">+358</span> Finland</div>
+        <div class="country-item"><span class="country-code">+236</span> Central African Republic</div>
+        <div class="country-item"><span class="country-code">+95</span> Myanmar</div>
+        <div class="country-item"><span class="country-code">+62</span> Indonesia</div>
+        <div class="country-item"><span class="country-code">+880</span> Bangladesh</div>
+        <div class="country-item"><span class="country-code">+1</span> USA</div>
+        <div class="country-item"><span class="country-code">+57</span> Colombia</div>
+      </div>
+      <div class="otp-divider"></div>
+      <div class="telegram-offer">
+        <div style="font-size:.75rem;color:#fde68a;">💎 ALSO AVAILABLE</div>
+        <div style="font-size:.7rem;color:#a5f3fc;margin:5px 0;">Telegram Accounts — Starting ₹40</div>
+        <div style="font-size:.65rem;color:#86efac;">✅ Permanent Numbers | Fresh Stock | Instant OTP</div>
+        <div style="font-size:.6rem;color:#6b5f8a;margin-top:8px;">Provided by: @aerivue</div>
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('m-title').textContent = '🔥 PERMANENT OTP NUMBERS 🔥';
+  document.getElementById('m-ico').textContent = '📞';
+  document.getElementById('m-price').textContent = 'Starting ₹200';
+  document.getElementById('m-desc').innerHTML = 'Fresh Stock • Secure • Instant OTP • Permanent access for verifications.';
+  
+  // OTP container ko modal mein inject karo
+  const modalActions = document.querySelector('.modal-actions');
+  const existingOTP = document.getElementById('otpDynamicContent');
+  if(existingOTP) existingOTP.remove();
+  
+  const otpDiv = document.createElement('div');
+  otpDiv.id = 'otpDynamicContent';
+  otpDiv.innerHTML = otpHTML;
+  
+  // Modal ke desc ke baad insert karo
+  const modalDesc = document.getElementById('m-desc');
+  modalDesc.insertAdjacentElement('afterend', otpDiv);
+  
+  document.getElementById('modal').classList.add('show');
+}
+
+// Close modal function update karo (existing closeModal mein OTP content remove karna)
+function closeModal() {
+  const otpContent = document.getElementById('otpDynamicContent');
+  if(otpContent) otpContent.remove();
+  document.getElementById('modal').classList.remove('show');
+}
+
+// Petals
+const pEl = document.getElementById('petals');
+const pColors = [
+  'rgba(192,132,252,0.5)','rgba(244,114,182,0.45)',
+  'rgba(167,139,250,0.4)','rgba(253,164,175,0.4)',
+  'rgba(103,232,249,0.35)','rgba(216,180,254,0.45)'
+];
+for(let i=0;i<18;i++){
+  const p=document.createElement('div');
+  p.className='petal';
+  const sz=6+Math.random()*12;
+  const dur=10+Math.random()*16;
+  const delay=Math.random()*20;
+  p.style.cssText=`
+    width:${sz}px;height:${sz*1.3}px;
+    left:${Math.random()*100}%;
+    background:${pColors[Math.floor(Math.random()*pColors.length)]};
+    animation-duration:${dur}s;
+    animation-delay:${delay}s;
+  `;
+  pEl.appendChild(p);
+}
+
+// Modal
+function openModal(title, ico, price, desc){
+  document.getElementById('m-title').textContent=title;
+  document.getElementById('m-ico').textContent=ico;
+  document.getElementById('m-price').textContent=price;
+  document.getElementById('m-desc').textContent=desc;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){document.getElementById('modal').classList.remove('show');}
+function closeModalBg(e){if(e.target===document.getElementById('modal'))closeModal();}
+</script>
+</body>
+</html>
